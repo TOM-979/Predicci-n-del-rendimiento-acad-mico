@@ -19,3 +19,13 @@ Importar el repositorio en Vercel y pulsar Deploy. No necesita variables de ento
 
 ## Datos
 Student Performance, UCI Machine Learning Repository. Uso didáctico.
+
+## Carpetas
+| Carpeta | Contenido |
+|---|---|
+| `src/` y `api/` | Aplicación web y función de predicción |
+| `entrenamiento/` | Notebook, datos, gráficos, modelo y versión en Streamlit |
+| `evidencias/` | Capturas de la web y diagrama de funcionamiento |
+
+## Limitaciones
+Los datos son de estudiantes de secundaria de dos colegios de Portugal. El modelo depende mucho de las notas de periodos anteriores y es solo un apoyo para el docente.

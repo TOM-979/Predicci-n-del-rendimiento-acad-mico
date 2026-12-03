@@ -1,4 +1,4 @@
 {
   "framework": "vite",
-  "functions": { "api/predict.py": { "excludeFiles": "{node_modules,dist,src,public}/**" } }
+  "functions": { "api/predict.py": { "excludeFiles": "{node_modules,dist,src,public,entrenamiento,evidencias}/**" } }
 }

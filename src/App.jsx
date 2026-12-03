@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import Individual from './Individual.jsx'
 import Grupo from './Grupo.jsx'
+import Modelo from './Modelo.jsx'
 import Icono from './Iconos.jsx'
 import { NIVELES, SUGERENCIA } from './niveles.js'
 
 const VISTAS = [
   ['uno', 'Un estudiante', 'Completa los datos y obtén el nivel de rendimiento estimado.'],
   ['grupo', 'Reporte de un grupo', 'Carga un archivo CSV y revisa quiénes requieren seguimiento.'],
+  ['modelo', 'El modelo', 'Cómo se entrenó, qué tan bien acierta y cuáles son sus límites.'],
 ]
 
 export default function App() {
@@ -62,6 +64,7 @@ export default function App() {
         </div>
         <div hidden={vista !== 'uno'}><Individual alResultado={setNivel} /></div>
         <div hidden={vista !== 'grupo'}><Grupo /></div>
+        {vista === 'modelo' && <Modelo />}
       </main>
 
       <aside className="guia">

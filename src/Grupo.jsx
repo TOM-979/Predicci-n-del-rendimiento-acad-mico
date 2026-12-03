@@ -16,12 +16,15 @@ function leerCsv(texto) {
   if (faltan.length) throw new Error(`Al archivo le faltan columnas: ${faltan.join(', ')}.`)
   return lineas.slice(1).map((l) => {
     const v = partir(l)
-    return Object.fromEntries(COLUMNAS.map((c) => [c, v[cabecera.indexOf(c)]]))
+    const fila = Object.fromEntries(COLUMNAS.map((c) => [c, v[cabecera.indexOf(c)]]))
+    // La columna «real» es opcional y solo sirve para comparar; no se envía como entrada del modelo.
+    if (NIVELES.includes(v[cabecera.indexOf('real')])) fila.real = v[cabecera.indexOf('real')]
+    return fila
   })
 }
 
 function descargar(filas) {
-  const cab = ['registro', ...COLUMNAS, 'nivel_estimado', 'prob_bajo']
+  const cab = ['registro', ...COLUMNAS, 'nivel_estimado', 'prob_bajo', ...(filas.some((f) => f.real) ? ['real'] : [])]
   const csv = [cab, ...filas.map((f) => cab.map((c) => f[c]))].map((l) => l.join(',')).join('\n')
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }))
   const a = Object.assign(document.createElement('a'), { href: url, download: 'reporte.csv' })
@@ -40,7 +43,7 @@ export default function Grupo() {
     setCargando(true); setError(''); setFilas(null); setNivel('Bajo')
     try {
       const datos = leerCsv(await obtener())
-      const res = await predecir(datos)
+      const res = await predecir(datos.map(({ real, ...entradas }) => entradas))
       setFilas(datos.map((d, i) => ({ ...d, registro: i + 1, nivel_estimado: res[i].nivel, prob_bajo: res[i].prob.Bajo.toFixed(2), prob: res[i].prob })))
     } catch (err) {
       setError(err.message)
@@ -52,6 +55,11 @@ export default function Grupo() {
   const leer = (f) => { if (f && !cargando) procesar(() => f.text()) }
 
   const lista = filas?.filter((f) => f.nivel_estimado === nivel).sort((a, b) => b.prob[nivel] - a.prob[nivel])
+
+  const conReal = filas?.filter((f) => f.real) ?? []
+  const aciertos = conReal.filter((f) => f.real === f.nivel_estimado).length
+  const bajosReales = conReal.filter((f) => f.real === 'Bajo')
+  const detectados = bajosReales.filter((f) => f.nivel_estimado === 'Bajo').length
 
   return (
     <>
@@ -91,6 +99,13 @@ export default function Grupo() {
               )
             })}
           </div>
+          {conReal.length > 0 && (
+            <section className="tarjeta comparacion">
+              <h2>Nivel real frente a nivel estimado</h2>
+              <p><b><Cuenta valor={aciertos} /></b> aciertos de {conReal.length} registros con nivel real ({(aciertos / conReal.length * 100).toFixed(1)}&nbsp;%).</p>
+              {bajosReales.length > 0 && <p><b><Cuenta valor={detectados} /></b> detectados de {bajosReales.length} estudiantes que realmente tenían nivel Bajo ({(detectados / bajosReales.length * 100).toFixed(1)}&nbsp;%).</p>}
+            </section>
+          )}
           <section className="tarjeta">
             <div className="titulo-tabla">
               <h2>{nivel === 'Bajo' ? 'Estudiantes que requieren seguimiento' : `Estudiantes en nivel ${nivel}`}</h2>
@@ -99,10 +114,10 @@ export default function Grupo() {
             {lista.length === 0 ? <p>Ningún registro quedó en nivel {nivel}.</p> : (
               <div key={nivel} className="tabla" tabIndex="0" role="region" aria-label={`Tabla de estudiantes en nivel ${nivel}`}>
                 <table>
-                  <thead><tr><th>Registro</th><th>Prob. {nivel}</th><th>Curso</th><th>Nota 1</th><th>Nota 2</th><th>Faltas</th></tr></thead>
+                  <thead><tr><th>Registro</th><th>Prob. {nivel}</th><th>Curso</th><th>Nota 1</th><th>Nota 2</th><th>Faltas</th>{conReal.length > 0 && <th>Nivel real</th>}</tr></thead>
                   <tbody>
                     {lista.map((f) => (
-                      <tr key={f.registro}><td>{f.registro}</td><td><span className={`prob ${nivel}`}>{Math.round(f.prob[nivel] * 100)}&nbsp;%</span></td><td>{f.curso}</td><td>{f.G1}</td><td>{f.G2}</td><td>{f.absences}</td></tr>
+                      <tr key={f.registro}><td>{f.registro}</td><td><span className={`prob ${nivel}`}>{Math.round(f.prob[nivel] * 100)}&nbsp;%</span></td><td>{f.curso}</td><td>{f.G1}</td><td>{f.G2}</td><td>{f.absences}</td>{conReal.length > 0 && <td>{f.real ?? 'Sin dato'}{f.real && <span className={f.real === nivel ? 'marca-ok' : 'marca-no'}>{f.real === nivel ? 'Coincide' : 'No coincide'}</span>}</td>}</tr>
                     ))}
                   </tbody>
                 </table>
