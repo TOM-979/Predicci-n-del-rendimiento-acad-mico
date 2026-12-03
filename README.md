@@ -1,6 +1,6 @@
 # Predicción del rendimiento académico
 
-Web en React con Vite. La predicción la hace una función de Python (`api/predict.py`) con el modelo Random Forest.
+Web en React con Vite. La predicción la hace una función de Python (`api/predict.py`) con un modelo Random Forest ajustado para detectar mejor el nivel Bajo.
 
 ## Ejecutar en la computadora
 Terminal 1:

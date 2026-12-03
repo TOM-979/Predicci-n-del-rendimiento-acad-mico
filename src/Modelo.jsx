@@ -32,7 +32,7 @@ export default function Modelo() {
 
       <section className="tarjeta">
         <div className="titulo-tabla">
-          <h2>Comparación de 4 algoritmos</h2>
+          <h2>4 algoritmos y el modelo ajustado</h2>
           <div className="conmutador" role="group" aria-label="Conjunto evaluado">
             {Object.entries(CONJUNTOS).map(([id, [texto]]) => (
               <button key={id} type="button" aria-pressed={conjunto === id} onClick={() => setConjunto(id)}>{texto}</button>
@@ -85,8 +85,17 @@ export default function Modelo() {
 
         <section className="tarjeta">
           <h2>Por qué {R.mejor}</h2>
-          <p>Se eligió con la validación cruzada, por tener el F1 más alto (85,4&nbsp;%). La ventaja sobre la Regresión Logística (85,2&nbsp;%) es muy pequeña.</p>
-          <p>La Regresión Logística detectó mejor el nivel Bajo en validación cruzada (79,9&nbsp;% frente a 76,6&nbsp;%). En los datos de prueba, Random Forest detectó 78,3&nbsp;% frente a 76,1&nbsp;%, igual que el Árbol de Decisión.</p>
+          <p>Lo más costoso es no detectar a un estudiante de nivel Bajo. Se probaron {R.ajuste.candidatos} configuraciones con validación cruzada repetida, usando solo los datos de entrenamiento.</p>
+          <p>Se eligió la de mayor Recall en Bajo entre las que no perdían más de 0.01 de F1: un Random Forest que da el doble de peso a esa clase.</p>
+          <table>
+            <thead><tr><th>Medida</th><th>Antes</th><th>Ahora</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Recall Bajo (validación)</th><td>{pct(R.ajuste.antes.recall)}</td><td><b>{pct(R.ajuste.despues.recall)}</b></td></tr>
+              <tr><th scope="row">Bajo detectados (prueba)</th><td>{R.ajuste.antes.detectados} de {R.ajuste.bajos}</td><td><b>{R.ajuste.despues.detectados} de {R.ajuste.bajos}</b></td></tr>
+              <tr><th scope="row">Falsas alarmas (prueba)</th><td>{R.ajuste.antes.falsas}</td><td>{R.ajuste.despues.falsas}</td></tr>
+              <tr><th scope="row">Precisión en Bajo (validación)</th><td>{pct(R.ajuste.antes.precision)}</td><td>{pct(R.ajuste.despues.precision)}</td></tr>
+            </tbody>
+          </table>
         </section>
       </div>
 

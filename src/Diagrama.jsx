@@ -3,8 +3,8 @@ const ETAPAS = [
     ['Datos históricos', 'UCI, 1044 registros'],
     ['Preparación', 'Limpieza y variables'],
     ['División', '835 entrenar, 209 probar'],
-    ['Comparación', '4 algoritmos y métricas'],
-    ['Modelo guardado', 'Random Forest, Joblib'],
+    ['Comparación y ajuste', '4 algoritmos y métricas'],
+    ['Modelo guardado', 'Random Forest ajustado, Joblib'],
   ]],
   ['Uso de la aplicación', [
     ['Docente', 'Ingresa datos o un CSV'],
