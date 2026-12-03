@@ -1,0 +1,4 @@
+{
+  "framework": "vite",
+  "functions": { "api/predict.py": { "excludeFiles": "{node_modules,dist,src,public}/**" } }
+}
